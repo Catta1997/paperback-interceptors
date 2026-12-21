@@ -1,4 +1,4 @@
-import {Request, Response, CloudflareError, PaperbackInterceptor} from "@paperback/types";
+import { Request, Response, CloudflareError, PaperbackInterceptor } from "@paperback/types";
 
 export type CloudflareOptions = {
   url?: string;
@@ -7,11 +7,14 @@ export type CloudflareOptions = {
 
 export class CloudflareInterceptor extends PaperbackInterceptor {
   override async interceptRequest(request: Request): Promise<Request> {
-      return request
+    if (this.userAgent) {
+      request.headers = { ...request.headers, "user-agent": this.userAgent };
+    }
+    return request;
   }
   url: string | null = null;
   userAgent: string | null = null;
-  constructor(cloudflareOptions: CloudflareOptions, id:string) {
+  constructor(cloudflareOptions: CloudflareOptions, id: string) {
     super(id);
     this.url = cloudflareOptions?.url ?? null;
     this.userAgent = cloudflareOptions?.userAgent ?? null;
